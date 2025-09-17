@@ -1,0 +1,72 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyTorch
+*.pth
+*.pt
+
+# Training outputs
+output_*/
+checkpoints/
+runs/
+logs/
+
+# Data files
+*.jsonl
+*.csv
+train_dataset*
+val_dataset*
+test_dataset*
+
+# Audio files (except sample)
+*.wav
+*.mp3
+*.flac
+*.ogg
+!000cd237-cb37-4599-a1a0-780bdec3abed.wav
+
+# Generated files
+*_generated_*
+proper_generated_*
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Environment
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
