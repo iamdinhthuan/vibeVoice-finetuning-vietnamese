@@ -135,7 +135,31 @@ def convert_csv_to_jsonl(
             f.write(json.dumps(item, ensure_ascii=False) + '\n')
     
     logger.info(f"Đã lưu JSONL dataset vào {output_jsonl}")
-    
+
+    # Lưu speaker mapping ra file
+    if speaker_mapping:
+        # Tạo mapping chi tiết với thống kê
+        detailed_mapping = {}
+        for voice_id, speaker_num in speaker_mapping.items():
+            count = sum(1 for item in jsonl_data if f"Speaker {speaker_num}:" in item["text"])
+            detailed_mapping[voice_id] = {
+                "speaker_number": speaker_num,
+                "sample_count": count,
+                "speaker_label": f"Speaker {speaker_num}"
+            }
+
+        # Lưu mapping cơ bản
+        mapping_file = output_jsonl.replace('.jsonl', '_speaker_mapping.json')
+        with open(mapping_file, 'w', encoding='utf-8') as f:
+            json.dump(speaker_mapping, f, ensure_ascii=False, indent=2)
+        logger.info(f"Đã lưu speaker mapping vào {mapping_file}")
+
+        # Lưu mapping chi tiết
+        detailed_file = output_jsonl.replace('.jsonl', '_speaker_details.json')
+        with open(detailed_file, 'w', encoding='utf-8') as f:
+            json.dump(detailed_mapping, f, ensure_ascii=False, indent=2)
+        logger.info(f"Đã lưu chi tiết speakers vào {detailed_file}")
+
     # In thống kê
     print("\n=== THỐNG KÊ DATASET ===")
     print(f"Tổng số samples: {len(jsonl_data)}")

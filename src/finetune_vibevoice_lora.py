@@ -160,9 +160,9 @@ class ModelArguments:
     cache_dir: Optional[str] = field(default=None)
     freeze_acoustic_tokenizer: bool = field(default=True)
     freeze_semantic_tokenizer: bool = field(default=True)
-    lora_r: int = field(default=8)
-    lora_alpha: int = field(default=32)
-    lora_dropout: float = field(default=0.05)
+    lora_r: int = field(default=32)  # Tăng lên cho dataset 2500 giờ
+    lora_alpha: int = field(default=64)  # Alpha = 2 * r cho scaling tối ưu
+    lora_dropout: float = field(default=0.1)  # Tăng dropout để tránh overfitting
     lora_target_modules: str = field(
         default="q_proj,k_proj,v_proj,o_proj,gate_proj,up_proj,down_proj",
         metadata={"help": "Comma-separated list of target module names in the LLM blocks"},
@@ -249,8 +249,8 @@ def mask_for_ce(labels: torch.Tensor, attention_mask: torch.Tensor, acoustic_inp
                 pad_id: int = -100) -> torch.Tensor:
     shifted = labels[:, 1:].contiguous()
     base_mask = attention_mask[:, 1:].contiguous().eq(1) if (
-                attention_mask is not None and attention_mask.numel() > 0) else torch.ones_like(shifted,
-                                                                                                dtype=torch.bool)
+            attention_mask is not None and attention_mask.numel() > 0) else torch.ones_like(shifted,
+                                                                                            dtype=torch.bool)
     label_is_acoustic = acoustic_input_mask[:, 1:].contiguous()
     final_mask = base_mask & (~label_is_acoustic)
     out = shifted.clone()
@@ -478,7 +478,8 @@ def main() -> None:
     if getattr(model_args, "lora_wrap_diffusion_head", False) and hasattr(model.model, "prediction_head"):
         class _HeadForwardShim(nn.Module):
             def __init__(self, base: nn.Module):
-                super().__init__(); self.base = base
+                super().__init__();
+                self.base = base
 
             def forward(self, *args, **kwargs):
                 if len(args) >= 3:
@@ -741,7 +742,7 @@ def main() -> None:
                 num_tok_loss = int(al_mask.sum().item()) if al_mask is not None else 0
                 num_lat_total = int(sp_masks.sum().item()) if sp_masks is not None else 0
                 num_lat_loss = int(((sp_loss_sel & sp_masks).sum().item())) if (
-                            sp_loss_sel is not None and sp_masks is not None) else 0
+                        sp_loss_sel is not None and sp_masks is not None) else 0
                 self.log({
                     "debug/num_tok_total": float(num_tok_total),
                     "debug/num_tok_loss": float(num_tok_loss),
@@ -876,7 +877,7 @@ def main() -> None:
 
     # Resolve which adapters to apply in samples
 
-    ema_cb = EmaCallback(attr_path="model.prediction_head", decay=0.999, device="cpu")
+    ema_cb = EmaCallback(attr_path="model.prediction_head", decay=0.9995, device="cpu")  # Tăng decay cho dataset lớn
 
     trainer = VibeVoiceTrainer(
         model=model,

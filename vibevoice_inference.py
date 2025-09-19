@@ -71,9 +71,9 @@ def main():
     apply_peft_patches()
 
     # ========== CONFIGURATION - DỄ DÀNG TÙY CHỈNH ==========
-    CHECKPOINT_PATH = r"D:\VibeVoice-finetuning\checkpoint-10776"  # Checkpoint path
-    TEXT_TO_GENERATE = "Speaker 200: Chiến lược quân sự là nghệ thuật định hướng và sử dụng sức mạnh quân sự nhằm đạt được mục tiêu chính trị, và qua từng thời kỳ, con người đã phát triển nhiều cách tiếp cận khác nhau."  # Text to generate
-    VOICE_PROMPT_FILE = r"D:\VibeVoice-finetuning\81254c23-af25-41bb-a138-eb3442279def.wav" # Để None để tự động tìm, hoặc chỉ định: "your_voice.wav"
+    CHECKPOINT_PATH = r"D:\VibeVoice-finetuning\checkpoint-49000"  # Checkpoint path
+    TEXT_TO_GENERATE = "Speaker 229: Chiến lược quân sự là nghệ thuật định hướng và sử dụng sức mạnh quân sự nhằm đạt được mục tiêu chính trị, và qua từng thời kỳ, con người đã phát triển nhiều cách tiếp cận khác nhau."  # Text to generate
+    VOICE_PROMPT_FILE = r"D:\VibeVoice-finetuning\vivoice_238.wav"
     OUTPUT_PATH = "output.wav"  # Output audio file
     # ========================================================
 
@@ -170,7 +170,7 @@ def main():
                         parsed_scripts=inputs.get('parsed_scripts'),
                         all_speakers_list=inputs.get('all_speakers_list'),
                         tokenizer=processor.tokenizer,
-                        max_new_tokens=100,
+                        max_new_tokens=100,  # Tăng lên cho cuộc hội thoại đa speaker
                         temperature=0.1,
                         do_sample=True,
                         return_speech=True,
